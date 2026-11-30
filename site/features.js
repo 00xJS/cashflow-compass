@@ -1850,7 +1850,9 @@ function v5CalendarGrid(monthStart, byKey, tightestWeek) {
         }
         const net = v5Num(entry.net, 0);
         const share = peak > 0 ? Math.min(1, Math.abs(net) / peak) : 0;
-        const alpha = 0.10 + share * 0.42;
+        // --tint-scale is 1 on the dark theme; the light theme lowers it so the
+        // day's own figure stays readable on its tint.
+        const alpha = (0.10 + share * 0.42) * v5Num(v5Var('--tint-scale', '1'), 1);
         const base = net >= 0 ? v5Var('--live', '#3ddc84') : v5Var('--down', '#ff6b6b');
         const items = Array.isArray(entry.items) ? entry.items : [];
         const label = `${v5Long(date)}: ${v5Signed(net)} across ${items.length} ${v5Plural(items.length, 'item')}` +

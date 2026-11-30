@@ -21,6 +21,9 @@
 <meta name="twitter:title" content="Getting Started — Cashflow Compass">
 <meta name="twitter:description" content="The Cashflow Compass user guide — a 20-part walkthrough of accounts, categories, recurring transactions, the forecast grid, bank-file imports, goals, scenarios and backups.">
 <meta name="twitter:image" content="https://cashflow-comp.netlify.app/og.png">
+<!-- Applies a saved light/dark choice before the stylesheet below paints (a file, not
+     inline: the deployed CSP is script-src 'self'). -->
+<script src="theme.js"></script>
 <style>
 @font-face {
     font-family: "Inter";
@@ -29,7 +32,7 @@
     font-style: normal;
     font-display: swap;
 }
-/* ── Observation Deck design tokens (mirrors index.html, dark only) ── */
+/* ── Observation Deck design tokens (mirrors index.html; dark by default, light block below) ── */
 :root {
     color-scheme: dark;
 
@@ -61,6 +64,8 @@
     /* components */
     --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
     --btn-ink: #0a0d1c;
+    --glow-a: rgba(232, 121, 43, 0.10);
+    --glow-b: rgba(194, 62, 140, 0.09);
 
     /* type */
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -73,6 +78,63 @@
 
     /* Rendered height of the sticky nav; anchor targets have to clear it. */
     --nav-h: 62px;
+}
+
+/* Light theme. Declared twice with the same values: once for "auto" on a light
+   OS, once for an explicit choice from the toggle (theme.js sets data-theme on
+   <html>). An explicit data-theme="dark" matches neither, so the :root tokens
+   above win even on a light OS. Screen-only, so the print block further down
+   keeps relighting the page for paper exactly as before. Accent and status
+   hues are darkened so text in them clears 4.5:1 on the light surfaces. */
+@media screen and (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        color-scheme: light;
+        --bg: #f4f5fa;
+        --bg-raised: #ffffff;
+        --card: #ffffff;
+        --card-chrome: #eceef6;
+        --border: rgba(20, 23, 58, 0.12);
+        --border-hover: rgba(160, 74, 9, 0.55);
+        --text: #14173a;
+        --muted: #454a6e;
+        --faint: #5a5f84;
+        --accent: #a04a09;
+        --accent-deep: #873c05;
+        --magenta: #a32a72;
+        --info: #2f62d0;
+        --live: #0f6b3c;
+        --warn: #7a5600;
+        --down: #b02a2a;
+        --shadow: 0 14px 40px rgba(20, 23, 58, 0.12);
+        --btn-ink: #ffffff;
+        --glow-a: rgba(232, 121, 43, 0.09);
+        --glow-b: rgba(194, 62, 140, 0.06);
+    }
+}
+@media screen {
+    :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f4f5fa;
+        --bg-raised: #ffffff;
+        --card: #ffffff;
+        --card-chrome: #eceef6;
+        --border: rgba(20, 23, 58, 0.12);
+        --border-hover: rgba(160, 74, 9, 0.55);
+        --text: #14173a;
+        --muted: #454a6e;
+        --faint: #5a5f84;
+        --accent: #a04a09;
+        --accent-deep: #873c05;
+        --magenta: #a32a72;
+        --info: #2f62d0;
+        --live: #0f6b3c;
+        --warn: #7a5600;
+        --down: #b02a2a;
+        --shadow: 0 14px 40px rgba(20, 23, 58, 0.12);
+        --btn-ink: #ffffff;
+        --glow-a: rgba(232, 121, 43, 0.09);
+        --glow-b: rgba(194, 62, 140, 0.06);
+    }
 }
 
 /* ── Base ── */
@@ -95,8 +157,8 @@ body::before {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(900px 480px at 15% -10%, rgba(232, 121, 43, 0.10), transparent 60%),
-        radial-gradient(800px 480px at 90% 0%, rgba(194, 62, 140, 0.09), transparent 60%);
+        radial-gradient(900px 480px at 15% -10%, var(--glow-a), transparent 60%),
+        radial-gradient(800px 480px at 90% 0%, var(--glow-b), transparent 60%);
 }
 ::selection { background: var(--accent-deep); color: #fff; }
 a { color: var(--accent); text-decoration: none; }
@@ -190,6 +252,29 @@ main:focus { outline: none; }
     color: var(--muted);
 }
 .nav-spacer { flex: 1; }
+.theme-toggle {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+.theme-toggle:hover { border-color: var(--border-hover); color: var(--accent); }
+/* Under 600px the toggle moves to the footer, so the sticky bar keeps the
+   height --nav-h is tuned to. */
+.theme-foot { display: none; }
+@media (max-width: 600px) {
+    .guide-nav .theme-toggle, .guide-nav .nav-spacer { display: none; }
+    .theme-foot { display: block; margin-top: 12px; }
+}
 
 /* ── Hero ── */
 .guide-hero {
@@ -613,6 +698,8 @@ kbd {
     <div class="guide-nav-inner">
         <a href="index.html" class="back-btn">← Back to App</a>
         <span class="nav-title">🧭 Cashflow Compass — Getting Started</span>
+        <span class="nav-spacer"></span>
+        <button type="button" class="theme-toggle" id="themeToggle" data-theme-toggle data-theme-prefix="" aria-label="Colour theme: auto. Click to change">auto</button>
     </div>
 </nav>
 
@@ -1792,6 +1879,7 @@ kbd {
 
 <!-- Footer -->
 <footer class="guide-foot">
+    <p class="theme-foot"><button type="button" class="theme-toggle" data-theme-toggle aria-label="Colour theme: auto. Click to change">Theme: auto</button></p>
     <p><a href="index.html">← Back to Cashflow Compass</a> &nbsp;·&nbsp; <a href="https://observation-deck.netlify.app/">Observation Deck</a> &nbsp;·&nbsp; <a href="https://github.com/00xJS/cashflow-compass" target="_blank" rel="noopener">GitHub</a></p>
 </footer>
 

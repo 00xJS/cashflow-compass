@@ -1487,8 +1487,7 @@ function ensureWarningStrip() {
         strip = document.createElement('div');
         strip.id = 'forecastWarnings';
         strip.style.cssText = 'margin:0 0 12px;padding:10px 14px;border-radius:8px;font-size:13px;' +
-            'background:' + cssVar('--bg-raised', '#10142e') + ';border:1px solid ' + cssVar('--border', 'rgba(255,255,255,0.09)') +
-            ';border-left:3px solid ' + cssVar('--warn', '#ffc24b') + ';';
+            'background:var(--bg-raised);border:1px solid var(--border);border-left:3px solid var(--warn);';
         host.insertBefore(strip, host.firstChild);
     }
     return strip;
@@ -1728,12 +1727,12 @@ function deckChartTheme() {
     const css = getComputedStyle(document.documentElement);
     const v = n => css.getPropertyValue(n).trim();
     Chart.defaults.color = v('--muted');
-    Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
+    Chart.defaults.borderColor = v('--grid') || 'rgba(255,255,255,0.07)';
     Chart.defaults.font.family = v('--font-sans');
     Chart.defaults.plugins.tooltip.backgroundColor = v('--bg-raised');
     Chart.defaults.plugins.tooltip.titleColor = v('--text');
     Chart.defaults.plugins.tooltip.bodyColor = v('--muted');
-    Chart.defaults.plugins.tooltip.borderColor = 'rgba(255,255,255,0.09)';
+    Chart.defaults.plugins.tooltip.borderColor = v('--border') || 'rgba(255,255,255,0.09)';
     Chart.defaults.plugins.tooltip.borderWidth = 1;
     return {
         accent: v('--accent'), accentDeep: v('--accent-deep'), magenta: v('--magenta'),
@@ -3000,8 +2999,7 @@ function confirmModal(title, body, onConfirm, opts = {}) {
             key.textContent = item.keys;
             key.style.cssText = 'display:inline-block;min-width:22px;padding:2px 8px;text-align:center;border-radius:6px;' +
                 'font-family:' + cssVar('--font-mono', 'monospace') + ';font-size:12px;' +
-                'background:' + cssVar('--bg-chrome', '#0c0f26') +
-                ';border:1px solid ' + cssVar('--border', 'rgba(255,255,255,0.12)') + ';';
+                'background:var(--card-chrome);border:1px solid var(--border);';
             term.appendChild(key);
             const detail = document.createElement('dd');
             detail.style.cssText = 'margin:0;';
@@ -3302,6 +3300,12 @@ window.addEventListener('storage', e => {
 });
 
 initDurableStorage();
+
+// Charts and a few panels bake colours in when they are drawn, so a theme
+// change (the toggle, or the OS flipping while on "auto" — theme.js announces
+// both) redraws from the tokens now in force. Called by name at event time:
+// the feature modules wrap renderAll after this file has run.
+window.addEventListener('themechange', () => { renderAll(); });
 
 // Offline shell. A service worker needs a secure context, so this does nothing
 // when the app is opened straight off the disk over file:// — that path still

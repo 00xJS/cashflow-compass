@@ -309,6 +309,7 @@ site/           ← the whole app. This is what gets deployed
                 from the state and forecast app.js already built
   guide.html    The built-in Getting Started guide (deliberately script-free)
   tests.html    Browser suite exercising engine.js and importers.js — open it, no build step, no runner to install
+  theme.js      Colour theme: applies the saved auto/light/dark choice before paint, wires the toggle
   sw.js         Offline shell (service worker), manifest.webmanifest, icon.svg
   vendor/       Chart.js and SheetJS, vendored
 netlify.toml    Publish config and security headers
