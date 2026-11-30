@@ -293,8 +293,11 @@ function parseAmount(raw, decimal) {
 
     let neg = false;
     if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
-    if (/\bCR\.?$/i.test(s)) s = s.replace(/\bCR\.?$/i, '');
-    else if (/\bDR\.?$/i.test(s)) { neg = true; s = s.replace(/\bDR\.?$/i, ''); }
+    // The marker often sits hard against the figure ("100.00DR"), where a digit
+    // and a letter share no word boundary — so the test is "not part of a longer
+    // word", not \b.
+    if (/(^|[^A-Za-z])CR\.?$/i.test(s)) s = s.replace(/(^|[^A-Za-z])CR\.?$/i, '$1');
+    else if (/(^|[^A-Za-z])DR\.?$/i.test(s)) { neg = true; s = s.replace(/(^|[^A-Za-z])DR\.?$/i, '$1'); }
     if (/-\s*$/.test(s)) neg = true;
 
     s = s.replace(/[^0-9.,\-]/g, '');

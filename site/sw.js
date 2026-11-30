@@ -13,7 +13,7 @@
    ========================================================= */
 
 const CACHE_PREFIX = 'cashflow-compass-shell';
-const CACHE_NAME = CACHE_PREFIX + '-v7';
+const CACHE_NAME = CACHE_PREFIX + '-v8';
 
 // Relative so the worker keeps working from any scope (root, /app/, a Netlify
 // deploy preview path). './' is the start_url the manifest declares.

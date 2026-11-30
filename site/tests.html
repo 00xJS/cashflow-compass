@@ -4298,6 +4298,25 @@ describe('Importers — date disambiguation',
         });
     });
 
+describe('Importers — debit and credit markers on an amount',
+    'Some statements carry the direction as a DR or CR suffix instead of a sign. A debit read ' +
+    'as money in turns every purchase in the file into income.',
+    function () {
+        function amt(v) { return parserFn('parseAmount')(v, '.'); }
+
+        it('a DR suffix is money out, with or without a space before it', function () {
+            assertEqual(amt('100.00 DR'), -100);
+            assertEqual(amt('100.00DR'), -100, 'the marker sitting against the digits is still a debit');
+            assertEqual(amt('1,234.56Dr'), -1234.56);
+            assertEqual(amt('100.00DR.'), -100);
+        });
+
+        it('a CR suffix is money in, with or without a space before it', function () {
+            assertEqual(amt('100.00 CR'), 100);
+            assertEqual(amt('100.00CR'), 100);
+        });
+    });
+
 describe('Importers — the dedupe hash',
     'A row without a FITID still has to be recognisable on a second import, so it gets an id ' +
     'derived from its own content. Stable for the same row, different for a different one — ' +
