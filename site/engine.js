@@ -415,8 +415,12 @@ function amountAtDate(tx, occDate) {
     // Calendar anniversaries, not elapsed milliseconds — a 365.25-day year drifts
     // far enough to move a step onto the wrong side of the anniversary.
     let years = occDate.getFullYear() - start.getFullYear();
+    // A 29 February start has no anniversary day in a common year: addMonths
+    // clamps that occurrence to the 28th, and the clamped day IS the anniversary.
+    // Without the month-end test the step would wait for the next leap year.
     const beforeAnniversary = occDate.getMonth() < start.getMonth() ||
-        (occDate.getMonth() === start.getMonth() && occDate.getDate() < start.getDate());
+        (occDate.getMonth() === start.getMonth() && occDate.getDate() < start.getDate() &&
+         occDate.getDate() !== endOfMonth(occDate).getDate());
     if (beforeAnniversary) years--;
     if (years < 0) years = 0;
     return base * Math.pow(1 + esc / 100, years);

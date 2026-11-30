@@ -640,6 +640,18 @@ describe('Escalation (amountAtDate)',
             assertClose(amountAtDate(tx, D('2025-03-01')), 1100, 0.005, '2024 was a leap year — this is still exactly one year');
         });
 
+        it('a 29 February start steps on 28 February in a common year', function () {
+            const tx = mkTx({ amount: 1000, escalation: 10, startDate: '2024-02-29', frequency: 'annual' });
+            const got = occurrences(tx, D('2024-01-01'), D('2028-12-31')).map(function (d) {
+                return isoOf(d) + ' ' + amountAtDate(tx, d).toFixed(2);
+            });
+            assertArrayEqual(got, [
+                '2024-02-29 1000.00', '2025-02-28 1100.00', '2026-02-28 1210.00',
+                '2027-02-28 1331.00', '2028-02-29 1464.10'
+            ], 'the clamped occurrence is the anniversary — it must not wait a year for its step');
+            assertClose(amountAtDate(tx, D('2025-02-27')), 1000, 0.005, 'the day before is still year 0');
+        });
+
         it('compounds over a long horizon', function () {
             const tx = mkTx({ amount: 1000, escalation: 5, startDate: '2026-01-01' });
             assertClose(amountAtDate(tx, D('2036-01-01')), 1000 * Math.pow(1.05, 10), 0.005);
