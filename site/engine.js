@@ -1169,10 +1169,37 @@ function computeVariance(forecast, actuals) {
     // month sits before it and has no column of its own. The plan is recurring,
     // so its average month across the horizon is what it claims a month costs —
     // that is the figure an elapsed month is held against.
+    //
+    // The first column is the exception. The forecast only scans it from each
+    // account's snapshot onwards, so a bill that already went out this month is
+    // missing from it — correct for a balance, but averaged in here it makes the
+    // plan look cheaper than it is (rent on the 1st, looked at on the 29th with a
+    // two-month horizon, would read as half the rent and every paid month as 100%
+    // over). So that one column is restated as the whole calendar month.
+    const firstMonthFull = {};
+    if (Array.isArray(forecast.txData) && forecast.monthList[0] && forecast.monthList[0].date instanceof Date) {
+        const monthStart = startOfMonth(forecast.monthList[0].date);
+        const monthEnd = endOfMonth(monthStart);
+        forecast.txData.forEach(entry => {
+            const tx = entry && entry.tx;
+            if (!tx || effectiveKind(tx) !== 'expense') return;
+            // The same key buildForecast filed this transaction's spend under.
+            const key = Array.isArray(plan[tx.categoryId]) ? tx.categoryId : UNCATEGORISED;
+            const total = occurrences(tx, monthStart, monthEnd).reduce((s, d) => {
+                const amt = amountAtDate(tx, d);
+                return s + (Number.isFinite(amt) ? amt : 0);
+            }, 0);
+            firstMonthFull[key] = (firstMonthFull[key] || 0) + total;
+        });
+    }
+
     const plannedMonthly = {};
     Object.keys(plan).forEach(id => {
         const series = Array.isArray(plan[id]) ? plan[id] : [];
-        const sum = series.reduce((s, n) => s + (Number.isFinite(n) ? n : 0), 0);
+        const sum = series.reduce((s, n, i) => {
+            const v = (i === 0 && Number.isFinite(firstMonthFull[id])) ? firstMonthFull[id] : n;
+            return s + (Number.isFinite(v) ? v : 0);
+        }, 0);
         plannedMonthly[id] = months > 0 ? sum / months : 0;
     });
 

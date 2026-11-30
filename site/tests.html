@@ -3285,6 +3285,32 @@ describe('computeVariance — the plan against what actually happened',
                 'more months of the same story must not read as less certain: ' + show(seen));
         });
 
+        it('a bill already paid this month still counts as planned', function () {
+            // Rent on the 1st, balance stated as of today: the forecast rightly leaves
+            // this month's rent out of the first column (it is inside the balance),
+            // but the plan still costs 1000 a month. Short horizons show it worst.
+            [1, 2, 12].forEach(function (months) {
+                const cash = mkAccount({ id: 'a_paid', type: 'checking', startingBalance: 5000, asOfDate: todayIso() });
+                const s = mkState({
+                    accounts: [cash],
+                    transactions: [mkTx({
+                        id: 'tx_rent', name: 'Rent', kind: 'expense', amount: 1000, frequency: 'monthly',
+                        startDate: '2020-01-01', categoryId: 'cat_housing', accountId: cash.id
+                    })]
+                });
+                s.actuals = elapsedActuals(3, 1000, 'cat_housing');
+                const v = withState(s, function () {
+                    return engineFn('computeVariance')(buildForecast(months), s.actuals);
+                });
+                const row = rowFor(v, 'cat_housing');
+                assertClose(row.planned, 3000, 0.005,
+                    'three months of a 1000-a-month rent, on a ' + months + '-month horizon');
+                assertClose(row.delta, 0, 0.005);
+                assertEqual(suggestionFor(v, 'cat_housing'), undefined,
+                    'rent paid exactly as planned must not be offered a recalibration');
+            });
+        });
+
         it('a missing or malformed forecast returns an empty report', function () {
             assertAllFinite(engineFn('computeVariance')(null, [mkActual({})]), 'variance');
             const v = engineFn('computeVariance')(null, [mkActual({})]);
